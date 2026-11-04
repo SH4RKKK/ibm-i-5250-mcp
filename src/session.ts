@@ -47,12 +47,16 @@ export class Session extends EventEmitter {
   constructor(readonly profile: Profile) {
     super();
     this.screen = new ScreenBuffer(profile.rows, profile.cols, profile.ccsid);
-    this.conn = new Telnet5250Connection(profile);
+    this.conn = this.connection(profile.deviceName);
+  }
 
-    this.conn.on("record", (rec) => this.onRecord(rec));
-    this.conn.on("close", () => {
+  private connection(deviceName?: string): Telnet5250Connection {
+    const conn = new Telnet5250Connection({ ...this.profile, deviceName });
+    conn.on("record", (rec) => this.onRecord(rec));
+    conn.on("close", () => {
       this.closed = true;
     });
+    return conn;
   }
 
   get isClosed() {
@@ -141,7 +145,31 @@ export class Session extends EventEmitter {
     });
   }
 
+  // A * in the device name becomes the first number from 1 to 99 whose device is free.
   async open(reporter: Reporter = NOOP_REPORTER): Promise<void> {
+    const pattern = this.profile.deviceName;
+    if (!pattern?.includes("*")) return this.connect(reporter);
+    for (let n = 1; n <= 99; n++) {
+      const name = pattern.replace("*", String(n));
+      this.conn = this.connection(name);
+      this.closed = false;
+      try {
+        await this.connect(reporter);
+        this.profile.deviceName = name;
+        return;
+      } catch (e) {
+        // Only a connection dropped before any record means the device is in use.
+        if (this.recordCount > 0 || !this.closed) throw e;
+        reporter.log("info", `device ${name} is in use, trying the next number`);
+      }
+    }
+    throw new Error(
+      `no free device from ${pattern.replace("*", "1")} to ${pattern.replace("*", "99")}. ` +
+        `The host dropped every one of them before the first screen.`,
+    );
+  }
+
+  private async connect(reporter: Reporter): Promise<void> {
     reporter.step(`connecting to ${this.profile.host}:${this.profile.port}`);
     await this.conn.connect();
     reporter.step("negotiating TN5250E");

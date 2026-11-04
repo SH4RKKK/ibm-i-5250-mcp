@@ -130,7 +130,7 @@ mcp.tool(
   {
     server: serverArg,
     session: z.string().optional().describe('a name for this session, so you can open more than one (default: "default")'),
-    device: z.string().optional().describe("virtual device name to claim, e.g. MCPDEV01. Overrides the profile. A fixed device makes a run reproducible"),
+    device: z.string().optional().describe("virtual device name to claim, e.g. MCPDEV01, or MCPDEV* for the first free number. Overrides the profile. A fixed device makes a run reproducible"),
     signOn: z.boolean().optional().describe("sign on using the profile credentials (default: true). Pass false to stop at the sign on screen"),
     library: z.string().optional().describe("current library to set at sign on, typed into the Current library field. Overrides the profile"),
     program: z.string().optional().describe("program to land in at sign on, typed into the Program/procedure field. Overrides the profile"),

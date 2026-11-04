@@ -900,6 +900,26 @@ test("only digits typed before the key count as picking an option", async () => 
   assert.equal(await selected("1", ""), true, "a field typed empty adds nothing");
 });
 
+test("a * in the device name takes the first number the host does not drop", async () => {
+  const tried: string[] = [];
+  const stub: Session = Object.assign(Object.create(Session.prototype), {
+    profile: { deviceName: "MCPDEV*" },
+    recordCount: 0,
+    connection(name: string) {
+      tried.push(name);
+      return { connect: async () => {} };
+    },
+    settle(this: { closed: boolean }) {
+      if (tried.length === 3) return Promise.resolve();
+      this.closed = true;
+      return Promise.reject(new Error("the session closed while waiting for the host"));
+    },
+  });
+  await stub.open();
+  assert.deepEqual(tried, ["MCPDEV1", "MCPDEV2", "MCPDEV3"]);
+  assert.equal(stub.profile.deviceName, "MCPDEV3");
+});
+
 test("Attention goes out as a bare header, waits on nothing, and its Cancel Invite is answered", async () => {
   assert.deepEqual([...buildAttention()], [0x00, 0x0a, 0x12, 0xa0, 0x00, 0x00, 0x04, 0x40, 0x00, 0x00]);
 

@@ -163,7 +163,7 @@ when the same name is in both.
 | `IBMI_HOST` | yes | | IBM i host or IP |
 | `IBMI_USER` | yes | | user profile |
 | `IBMI_PASSWORD` | yes | | password |
-| `IBMI_5250_DEVICE` | no | | virtual device to claim. Set a fixed name, or the host picks a `QPADEVxxxx` and the job attributes change between runs |
+| `IBMI_5250_DEVICE` | no | | virtual device to claim. Set a fixed name, or a name with `*` such as `MCPDEV*` to take the first free number from 1 to 99. Leave it empty and the host picks a `QPADEVxxxx`, so the job attributes change between runs |
 | `IBMI_5250_PORT` | no | `23` | `992` is telnet over TLS, `23` is plain |
 | `IBMI_5250_CCSID` | no | `37` | EBCDIC code page. 273 German, 500 international, 1140 US with the euro sign |
 | `IBMI_5250_TERMINAL` | no | `IBM-3477-FC` | terminal type to negotiate. `IBM-3179-2` for a box that refuses it, at 24x80 |
