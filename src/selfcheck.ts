@@ -336,22 +336,19 @@ test("a saved screen names its own geometry, so the host restores it at the righ
 
 test("restricted mode is an allowlist, and with it off only IBMI_BLOCKED_CL refuses anything", () => {
   const on = { restricted: true, allowedCl: [], blockedCl: [] };
-  for (const cmd of ["call mylib/mypgm", "?call mypgm", "mylib/call x", "strdbg x", "signoff", "dsplibl"]) {
+  for (const cmd of ["call mylib/mypgm", "?call mypgm", "mylib/call x", "strdbg x", "signoff", "dsplibl", "1", " 90 "]) {
     assert.doesNotThrow(() => assertCommandAllowed(cmd, on), cmd);
   }
-  // A named list, not a dsp* rule: dspobjd writes a file when given an outfile.
-  for (const cmd of ["wrkactjob", "dltlib payroll", "dspobjd mylib/*all *file"]) {
+  for (const cmd of ["wrkactjob", "dltlib payroll", "dspobjd mylib/*all *file", "5 dltlib payroll", "1a"]) {
     assert.throws(() => assertCommandAllowed(cmd, on), /restricted mode/, cmd);
   }
   assert.doesNotThrow(() => assertCommandAllowed("strapp parm(x)", { ...on, allowedCl: ["strapp"] }));
 
-  // IBM i reads "? dltlib payroll" as dltlib prompted, leaving verbOf nothing to return.
   for (const cmd of ["? dltlib payroll", "?"]) {
     assert.throws(() => assertCommandAllowed(cmd, on), /restricted mode/, cmd);
   }
   assert.doesNotThrow(() => assertCommandAllowed("   ", on), "nothing typed is nothing to check");
 
-  // Off, there is no list of ours at all, only the verbs the operator named.
   const off = { restricted: false, allowedCl: [], blockedCl: ["dltlib"] };
   for (const cmd of ["wrkactjob", "rmvm mylib/myfile mbr", "clrpfm x"]) {
     assert.doesNotThrow(() => assertCommandAllowed(cmd, off), cmd);

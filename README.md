@@ -182,10 +182,11 @@ Alternate, so one session renders a 24x80 program at 24x80 and a 132 column one 
 
 ### Restricted mode
 
-Restricted mode is an allowlist, and it is on unless you set `IBMI_RESTRICTED=false`. Ten job scoped
-commands can be typed on a command line and everything else is refused: `call`, `strdbg`, `enddbg`,
-`chgcurlib`, `addlible`, `rmvlible`, `chglibl`, `dsplibl`, `edtlibl` and `signoff`. Put your own
-start command in `IBMI_ALLOWED_CL`.
+Restricted mode is an allowlist, and it is on unless you set `IBMI_RESTRICTED=false`. Menu option
+numbers, such as `1` or `90`, and ten job scoped commands can be typed on a command line, and
+everything else is refused. The commands are `call`, `strdbg`, `enddbg`, `chgcurlib`, `addlible`,
+`rmvlible`, `chglibl`, `dsplibl`, `edtlibl` and `signoff`. Put your own start command in
+`IBMI_ALLOWED_CL`.
 
 Turn it off and nothing is refused unless `IBMI_BLOCKED_CL` names it. There is no built in denylist,
 because all the guard ever sees is text going into a field. Guessing at destructive verbs by prefix
